@@ -2,10 +2,21 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Books</title>
 <style>body{font-family:sans-serif;max-width:640px;margin:2em auto;padding:0 1em;font-size:1.2em}li{margin:.8em 0}a{word-break:break-word}</style></head>
 <body><h1>Books</h1><ul id="l"><li>Loading...</li></ul>
+<noscript><p>Turn on JavaScript to see the list.</p></noscript>
 <script>
-const [u,r]=[location.hostname.split('.')[0],location.pathname.split('/')[1]];
-fetch('https://api.github.com/repos/'+u+'/'+r+'/contents/').then(x=>x.json()).then(f=>{
-const e=f.filter(i=>/\.(epub|pdf)$/i.test(i.name));
-document.getElementById('l').innerHTML=e.length?e.map(i=>'<li><a href="'+encodeURI(i.name)+'" download>'+i.name.replace(/\.(epub|pdf)$/i,'')+' ('+i.name.split('.').pop().toUpperCase()+')</a></li>').join(''):'<li>No books yet.</li>';
-}).catch(()=>{document.getElementById('l').innerHTML='<li>Could not load list.</li>'});
+var u=location.hostname.split('.')[0],r=location.pathname.split('/')[1],l=document.getElementById('l');
+function show(h){l.innerHTML=h;}
+var x=new XMLHttpRequest();
+x.open('GET','https://api.github.com/repos/'+u+'/'+r+'/contents/',true);
+x.onreadystatechange=function(){
+if(x.readyState!==4)return;
+if(x.status!==200){show('<li>Could not load list (error '+x.status+').</li>');return;}
+try{var f=JSON.parse(x.responseText),h='',i,n;
+for(i=0;i<f.length;i++){n=f[i].name;
+if(/\.(epub|pdf)$/i.test(n)){h+='<li><a href="'+encodeURI(n)+'">'+n+'</a></li>';}}
+show(h||'<li>No books yet.</li>');
+}catch(e){show('<li>Could not read list.</li>');}
+};
+x.onerror=function(){show('<li>Could not load list.</li>');};
+x.send();
 </script></body></html>
