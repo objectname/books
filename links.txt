@@ -1,0 +1,2 @@
+# Direct links (files NOT stored in this repo). One per line:  full-url | optional note
+# Lines starting with # are ignored.
